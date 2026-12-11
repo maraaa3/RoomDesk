@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/RoomDesk.Core/RoomDesk.Core.csproj" />
+  <Project Path="src/RoomDesk.Web/RoomDesk.Web.csproj" />
+  <Project Path="tests/RoomDesk.UnitTests/RoomDesk.UnitTests.csproj" />
+  <Project Path="tests/RoomDesk.IntegrationTests/RoomDesk.IntegrationTests.csproj" />
+  <Project Path="tests/RoomDesk.E2ETests/RoomDesk.E2ETests.csproj" />
+</Solution>

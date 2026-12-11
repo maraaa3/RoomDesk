@@ -1,0 +1,72 @@
+name: RoomDesk Automated Tests & Coverage
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore RoomDesk.slnx
+
+      - name: Build solution
+        run: dotnet build RoomDesk.slnx --no-restore
+
+      - name: Run Unit, Domain & Mock Tests (with coverage)
+        run: >
+          dotnet test tests/RoomDesk.UnitTests/RoomDesk.UnitTests.csproj
+          --no-build --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults/unit
+
+      - name: Run API Integration Tests (with coverage)
+        run: >
+          dotnet test tests/RoomDesk.IntegrationTests/RoomDesk.IntegrationTests.csproj
+          --no-build --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults/integration
+
+      - name: Install Playwright browsers (Chromium & Firefox)
+        run: |
+          pwsh tests/RoomDesk.E2ETests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium firefox
+
+      - name: Run Playwright E2E Tests (Chromium)
+        env:
+          BROWSER: chromium
+        run: >
+          dotnet test tests/RoomDesk.E2ETests/RoomDesk.E2ETests.csproj
+          --no-build --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults/e2e-chromium
+
+      - name: Run Playwright E2E Tests (Firefox)
+        env:
+          BROWSER: firefox
+        run: >
+          dotnet test tests/RoomDesk.E2ETests/RoomDesk.E2ETests.csproj
+          --no-build
+          --results-directory ./TestResults/e2e-firefox
+
+      - name: Generate HTML Code Coverage Report
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"./TestResults/**/coverage.cobertura.xml" -targetdir:"./coverage-report" -reporttypes:"Html;TextSummary"
+          cat ./coverage-report/Summary.txt
+
+      - name: Upload Coverage Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: ./coverage-report
