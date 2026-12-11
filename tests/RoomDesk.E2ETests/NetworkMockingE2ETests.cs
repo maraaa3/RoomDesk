@@ -11,6 +11,7 @@ public class NetworkMockingE2ETests : E2ETestBase
     [Fact]
     public async Task BookingsApiReturns500_DisplaysErrorStatusBanner()
     {
+        // intercept the bookings request and simulate a 500 server error
         await Page.RouteAsync("**/api/bookings*", route => route.FulfillAsync(new()
         {
             Status = 500,
@@ -27,6 +28,7 @@ public class NetworkMockingE2ETests : E2ETestBase
     [Fact]
     public async Task SlowBookingsApi_ShowsLoadingStateBeforeRenderingResults()
     {
+        // simulate a slow backend response so we can verify the loading message appears first
         await Page.RouteAsync("**/api/bookings*", async route =>
         {
             await Task.Delay(800);

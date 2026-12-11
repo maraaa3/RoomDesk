@@ -23,6 +23,7 @@ public class PriceCalculator
         string? promoCode,
         DateOnly today)
     {
+        // basic date and stay length validation (1 to 30 nights)
         if (checkIn < today)
             throw new BookingValidationException("Check-in date cannot be in the past.");
 
@@ -36,6 +37,7 @@ public class PriceCalculator
         if (guests < 1 || guests > room.MaxGuests)
             throw new BookingValidationException($"Guests must be between 1 and {room.MaxGuests} for this room.");
 
+        // room base cost plus optional breakfast per guest per night
         decimal baseAmount = room.PricePerNight * nights;
         decimal breakfastAmount = includeBreakfast
             ? BreakfastPricePerGuestPerNight * guests * nights
@@ -43,7 +45,7 @@ public class PriceCalculator
 
         decimal subtotal = baseAmount + breakfastAmount;
 
-        // check early-bird eligibility (>= 14 days ahead)
+        // early-bird discount applies if booked at least 14 days in advance
         int daysAhead = checkIn.DayNumber - today.DayNumber;
         decimal bestRate = 0m;
         string? appliedDiscount = null;
@@ -54,7 +56,7 @@ public class PriceCalculator
             appliedDiscount = "Early-Bird (10%)";
         }
 
-        // evaluate optional promo code; highest single discount applies (non-stackable)
+        // promo codes are optional and do not stack with early-bird, only the best discount applies
         if (!string.IsNullOrWhiteSpace(promoCode))
         {
             var code = promoCode.Trim().ToUpperInvariant();

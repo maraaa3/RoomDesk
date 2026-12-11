@@ -8,6 +8,7 @@ using RoomDesk.Core.Services;
 var app = RoomDeskAppFactory.CreateApp(args);
 app.Run();
 
+// extracted app creation into a helper so Playwright E2E tests can start the real server in-process
 public static class RoomDeskAppFactory
 {
     public static WebApplication CreateApp(string[] args, string? webRootPath = null)
@@ -20,11 +21,13 @@ public static class RoomDeskAppFactory
                 WebRootPath = webRootPath
             });
 
+        // serialize enums like BookingStatus as text ("Confirmed") instead of integers
         builder.Services.ConfigureHttpJsonOptions(options =>
         {
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
 
+        // register services for dependency injection
         builder.Services.AddSingleton<IRoomRepository, InMemoryRoomRepository>();
         builder.Services.AddSingleton<IBookingRepository, InMemoryBookingRepository>();
         builder.Services.AddSingleton<IPaymentService, SimulatedPaymentService>();
@@ -36,6 +39,7 @@ public static class RoomDeskAppFactory
 
         var app = builder.Build();
 
+        // serve index.html and static files from wwwroot
         app.UseDefaultFiles();
         app.UseStaticFiles();
 
@@ -128,6 +132,7 @@ public static class RoomDeskAppFactory
             }
         });
 
+        // test-only endpoint used to clear bookings between integration tests
         if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
         {
             app.MapPost("/api/test/reset", (IBookingRepository repo) =>
@@ -141,4 +146,5 @@ public static class RoomDeskAppFactory
     }
 }
 
+// needed by WebApplicationFactory<Program> in the integration tests project
 public partial class Program { }

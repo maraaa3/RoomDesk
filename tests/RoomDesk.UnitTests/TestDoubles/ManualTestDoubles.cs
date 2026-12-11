@@ -3,6 +3,8 @@ using RoomDesk.Core.Models;
 
 namespace RoomDesk.UnitTests.TestDoubles;
 
+// manual test doubles (Stub, Spy, Fake) written without a mocking framework
+// Stub: returns a fixed DateTime so time-based rules are deterministic in tests
 public class FixedClockStub : IClock
 {
     public DateTime Now { get; set; }
@@ -10,6 +12,7 @@ public class FixedClockStub : IClock
     public FixedClockStub(DateTime fixedNow) => Now = fixedNow;
 }
 
+// Stub: returns preconfigured payment/refund outcomes and tracks call counts
 public class PaymentServiceStub : IPaymentService
 {
     private readonly Queue<bool> _chargeResults = new();
@@ -38,6 +41,7 @@ public class PaymentServiceStub : IPaymentService
     }
 }
 
+// Spy: records sent notifications so tests can assert what was emailed
 public class NotificationServiceSpy : INotificationService
 {
     public List<Booking> ConfirmationsSent { get; } = [];
@@ -49,6 +53,7 @@ public class NotificationServiceSpy : INotificationService
         CancellationsSent.Add((booking, refundAmount));
 }
 
+// Fake: lightweight in-memory repository used to test booking workflows in isolation
 public class FakeBookingRepository : IBookingRepository
 {
     private readonly List<Booking> _items = [];

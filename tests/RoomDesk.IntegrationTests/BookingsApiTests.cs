@@ -8,6 +8,7 @@ using RoomDesk.Core.Models;
 
 namespace RoomDesk.IntegrationTests;
 
+// integration tests using WebApplicationFactory to test the real HTTP endpoints in memory
 public class BookingsApiTests : IClassFixture<WebApplicationFactory<Program>>, IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -19,9 +20,11 @@ public class BookingsApiTests : IClassFixture<WebApplicationFactory<Program>>, I
 
     public BookingsApiTests(WebApplicationFactory<Program> factory)
     {
+        // run the test host in "Testing" environment so /api/test/reset is enabled
         _client = factory.WithWebHostBuilder(b => b.UseEnvironment("Testing")).CreateClient();
     }
 
+    // clear bookings before each test so tests do not affect each other
     public async Task InitializeAsync()
     {
         await _client.PostAsync("/api/test/reset", null);

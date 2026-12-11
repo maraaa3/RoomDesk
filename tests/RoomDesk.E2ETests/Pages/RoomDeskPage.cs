@@ -2,6 +2,7 @@ using Microsoft.Playwright;
 
 namespace RoomDesk.E2ETests.Pages;
 
+// Page Object Model for the RoomDesk page so tests stay readable and locators live in one place
 public class RoomDeskPage
 {
     private readonly IPage _page;
@@ -13,7 +14,7 @@ public class RoomDeskPage
         _baseUrl = baseUrl;
     }
 
-    // Locators
+    // page locators (Exact = true on Room avoids matching "Filter by room")
     public ILocator RoomItems => _page.GetByTestId("rooms-list").Locator(".room-item");
     public ILocator RoomSelect => _page.GetByLabel("Room", new() { Exact = true });
     public ILocator CheckInInput => _page.GetByLabel("Check-in");
@@ -45,7 +46,7 @@ public class RoomDeskPage
     public ILocator StatRevenue => _page.GetByTestId("stat-revenue");
     public ILocator RoomAvailabilityBadge(int roomId) => _page.GetByTestId($"room-avail-{roomId}");
 
-    // Actions
+    // user actions
     public async Task OpenAsync()
     {
         await _page.GotoAsync(_baseUrl);

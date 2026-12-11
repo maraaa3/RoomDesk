@@ -16,6 +16,7 @@ public class CancellationAndFilterE2ETests : E2ETestBase
         await AppPage.CreateBookingAsync(1, "Elena Pop", "elena@test.com", checkIn, checkIn.AddDays(2), 1);
         await Expect(AppPage.BookingCards).ToHaveCountAsync(1);
 
+        // capture dialog details and click Cancel (Dismiss)
         string? dialogType = null;
         string? dialogMessage = null;
         Page.Dialog += async (_, dialog) =>
@@ -43,6 +44,7 @@ public class CancellationAndFilterE2ETests : E2ETestBase
         await AppPage.CreateBookingAsync(2, "Dan Ionescu", "dan@test.com", checkIn2, checkIn2.AddDays(2), 2);
         await Expect(AppPage.BookingCards).ToHaveCountAsync(2);
 
+        // accept the browser confirm dialog so the cancellation proceeds
         Page.Dialog += async (_, dialog) => await dialog.AcceptAsync();
 
         var elenaCard = AppPage.BookingCards.Filter(new() { HasText = "Elena Pop" });

@@ -21,6 +21,7 @@ public abstract class E2ETestBase : IAsyncLifetime
 
     public virtual async Task InitializeAsync()
     {
+        // reset in-memory bookings and open a fresh incognito browser context for every test
         _fixture.ResetState();
 
         Context = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions

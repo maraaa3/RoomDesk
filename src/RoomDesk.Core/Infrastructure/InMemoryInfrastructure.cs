@@ -3,6 +3,7 @@ using RoomDesk.Core.Models;
 
 namespace RoomDesk.Core.Infrastructure;
 
+// simple in-memory room catalog so the app runs without needing a database
 public class InMemoryRoomRepository : IRoomRepository
 {
     private readonly List<Room> _rooms =
@@ -64,9 +65,10 @@ public class InMemoryRoomRepository : IRoomRepository
     public Room? GetById(int id) => _rooms.FirstOrDefault(r => r.Id == id);
 }
 
+// stores bookings in memory with a basic lock so concurrent HTTP requests stay safe
 public class InMemoryBookingRepository : IBookingRepository
 {
-    private readonly Lock _lock = new();
+    private readonly object _lock = new();
     private readonly List<Booking> _bookings = [];
     private int _nextId = 1;
 
@@ -135,11 +137,11 @@ public class ConsoleNotificationService : INotificationService
 {
     public void SendBookingConfirmation(Booking booking)
     {
-        // Simulated email notification for local demo
+        // simulated email notification for local demo
     }
 
     public void SendCancellationNotice(Booking booking, decimal refundAmount)
     {
-        // Simulated email notification for local demo
+        // simulated email notification for local demo
     }
 }

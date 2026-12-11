@@ -13,6 +13,7 @@ function formatDate(date) {
   return `${y}-${m}-${d}`;
 }
 
+// set default check-in to 3 days from now and check-out 2 nights later
 function setDefaultDates() {
   const checkIn = new Date();
   checkIn.setDate(checkIn.getDate() + 3);
@@ -192,6 +193,7 @@ async function loadRooms() {
   }
 }
 
+// check which rooms are free or already booked for the selected dates
 async function loadAvailability() {
   const checkIn = $("#checkin").value;
   const checkOut = $("#checkout").value;
@@ -238,6 +240,7 @@ async function loadSummary() {
   }
 }
 
+// preserveStatus keeps the cancellation success banner visible while reloading the list
 async function loadBookings(preserveStatus = false) {
   const roomId = $("#filter-room").value;
   const status = $("#filter-status").value;
@@ -349,6 +352,7 @@ async function handleCreateBooking(e) {
 }
 
 async function handleCancelBooking(booking) {
+  // ask for confirmation using a browser confirm dialog before sending the cancel request
   const confirmed = confirm(`Are you sure you want to cancel booking ${booking.referenceCode}?`);
   if (!confirmed) return;
 

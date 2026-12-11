@@ -16,6 +16,7 @@ public class BookingService
     private readonly PriceCalculator _priceCalculator;
     private readonly CancellationPolicy _cancellationPolicy;
 
+    // dependencies are injected through the constructor so we can replace them with stubs or mocks in tests
     public BookingService(
         IRoomRepository roomRepository,
         IBookingRepository bookingRepository,
@@ -46,6 +47,7 @@ public class BookingService
             .Where(b => b.Status == BookingStatus.Confirmed)
             .ToList();
 
+        // a room is unavailable if any confirmed booking overlaps the requested interval
         return rooms.Select(room =>
         {
             bool booked = confirmed.Any(b =>
@@ -191,6 +193,7 @@ public class BookingService
         var now = _clock.Now;
         var (fee, refund) = _cancellationPolicy.Evaluate(booking, now);
 
+        // refund first, then mark booking as cancelled, then send notification email
         if (refund > 0m)
         {
             bool refunded = _paymentService.Refund(booking.GuestEmail, refund, booking.ReferenceCode);
@@ -204,6 +207,7 @@ public class BookingService
         booking.RefundAmount = refund;
         _bookingRepository.Update(booking);
 
+        // notification failure should not undo an already processed cancellation
         try
         {
             _notificationService.SendCancellationNotice(booking, refund);

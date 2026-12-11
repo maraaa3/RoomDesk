@@ -38,6 +38,7 @@ public class BookingServiceMoqTests
     [Fact]
     public void CreateBooking_TransientPaymentFailure_RetriesOnceAndSucceeds()
     {
+        // first charge fails, second succeeds to verify the retry loop
         _payment.SetupSequence(p => p.Charge("ana@test.com", 360m, It.IsAny<string>()))
             .Returns(false)
             .Returns(true);
@@ -69,6 +70,7 @@ public class BookingServiceMoqTests
     [Fact]
     public void CreateBooking_NotificationThrows_DoesNotFailConfirmedBooking()
     {
+        // email failure should not break a booking that was already paid and saved
         _payment.Setup(p => p.Charge(It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<string>())).Returns(true);
         _notifier.Setup(n => n.SendBookingConfirmation(It.IsAny<Booking>())).Throws(new IOException("SMTP unavailable"));
 
@@ -93,6 +95,7 @@ public class BookingServiceMoqTests
             Status = BookingStatus.Confirmed
         };
 
+        // MockSequence + Strict verifies the exact order: GetById -> Refund -> Update -> SendCancellationNotice
         var bookingRepo = new Mock<IBookingRepository>(MockBehavior.Strict);
         var payment = new Mock<IPaymentService>(MockBehavior.Strict);
         var notifier = new Mock<INotificationService>(MockBehavior.Strict);
