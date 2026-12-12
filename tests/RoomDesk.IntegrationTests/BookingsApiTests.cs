@@ -97,8 +97,8 @@ public class BookingsApiTests : IClassFixture<WebApplicationFactory<Program>>, I
     public async Task CreateBooking_OverlappingDates_Returns409Conflict()
     {
         var checkIn = DateOnly.FromDateTime(DateTime.Today.AddDays(6));
-        var first = new BookingRequest(3, "Guest A", "a@test.com", checkIn, checkIn.AddDays(3), 2, false);
-        var overlapping = new BookingRequest(3, "Guest B", "b@test.com", checkIn.AddDays(1), checkIn.AddDays(4), 1, false);
+        var first = new BookingRequest(3, "Alex Marin", "alex@yahoo.com", checkIn, checkIn.AddDays(3), 2, false);
+        var overlapping = new BookingRequest(3, "Ioana Stan", "ioana@outlook.com", checkIn.AddDays(1), checkIn.AddDays(4), 1, false);
 
         var res1 = await _client.PostAsJsonAsync("/api/bookings", first);
         var res2 = await _client.PostAsJsonAsync("/api/bookings", overlapping);
@@ -112,7 +112,7 @@ public class BookingsApiTests : IClassFixture<WebApplicationFactory<Program>>, I
     {
         var checkIn = DateOnly.FromDateTime(DateTime.Today.AddDays(4));
         // Room 1 is Standard Single (max 1 guest)
-        var invalid = new BookingRequest(1, "Guest A", "a@test.com", checkIn, checkIn.AddDays(2), 3, false);
+        var invalid = new BookingRequest(1, "Alex Marin", "alex@yahoo.com", checkIn, checkIn.AddDays(2), 3, false);
 
         var res = await _client.PostAsJsonAsync("/api/bookings", invalid);
 
@@ -124,7 +124,7 @@ public class BookingsApiTests : IClassFixture<WebApplicationFactory<Program>>, I
     {
         var checkIn = DateOnly.FromDateTime(DateTime.Today.AddDays(10));
         var createRes = await _client.PostAsJsonAsync("/api/bookings",
-            new BookingRequest(1, "Mara", "mara@test.com", checkIn, checkIn.AddDays(2), 1, false));
+            new BookingRequest(1, "Mara Broscatan", "mara@student.upt.ro", checkIn, checkIn.AddDays(2), 1, false));
         var created = await createRes.Content.ReadFromJsonAsync<Booking>(JsonOptions);
         Assert.NotNull(created);
 
@@ -156,7 +156,7 @@ public class BookingsApiTests : IClassFixture<WebApplicationFactory<Program>>, I
         var checkIn = DateOnly.FromDateTime(DateTime.Today.AddDays(8));
         var checkOut = checkIn.AddDays(2);
         await _client.PostAsJsonAsync("/api/bookings",
-            new BookingRequest(2, "Guest", "g@test.com", checkIn, checkOut, 2, false));
+            new BookingRequest(2, "Alex Marin", "alex@yahoo.com", checkIn, checkOut, 2, false));
 
         var res = await _client.GetAsync($"/api/rooms/availability?checkIn={checkIn:yyyy-MM-dd}&checkOut={checkOut:yyyy-MM-dd}");
 
@@ -172,7 +172,7 @@ public class BookingsApiTests : IClassFixture<WebApplicationFactory<Program>>, I
     {
         var checkIn = DateOnly.FromDateTime(DateTime.Today.AddDays(5));
         await _client.PostAsJsonAsync("/api/bookings",
-            new BookingRequest(1, "Guest 1", "g1@test.com", checkIn, checkIn.AddDays(2), 1, false));
+            new BookingRequest(1, "Alex Marin", "alex@yahoo.com", checkIn, checkIn.AddDays(2), 1, false));
 
         var summary = await _client.GetFromJsonAsync<BookingSummary>("/api/summary", JsonOptions);
 

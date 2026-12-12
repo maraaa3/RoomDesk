@@ -81,7 +81,7 @@ public class BookingServiceManualDoublesTests
     public void CancelBooking_LateCancellationUsingClockStub_Applies30PercentFeeAndNotifies()
     {
         var service = CreateService();
-        var booking = service.CreateBooking(new BookingRequest(1, "Guest", "g@test.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 12), 1, false));
+        var booking = service.CreateBooking(new BookingRequest(1, "Alex Marin", "alex@yahoo.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 12), 1, false));
         // advance clock to 24h before check-in (14:00 on June 10 -> June 9 14:00)
         _clockStub.Now = new DateTime(2026, 6, 9, 14, 0, 0);
 
@@ -98,7 +98,7 @@ public class BookingServiceManualDoublesTests
     public void GetRoomAvailability_MarksOverlappingRoomUnavailableAndOthersAvailable()
     {
         var service = CreateService();
-        service.CreateBooking(new BookingRequest(2, "Guest", "g@test.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 13), 2, false));
+        service.CreateBooking(new BookingRequest(2, "Alex Marin", "alex@yahoo.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 13), 2, false));
 
         var availability = service.GetRoomAvailability(new DateOnly(2026, 6, 11), new DateOnly(2026, 6, 14));
 
@@ -120,8 +120,8 @@ public class BookingServiceManualDoublesTests
     public void GetSummary_ComputesConfirmedCancelledRevenueAndCancellationFees()
     {
         var service = CreateService();
-        var b1 = service.CreateBooking(new BookingRequest(1, "Guest 1", "g1@test.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 12), 1, false));
-        service.CreateBooking(new BookingRequest(2, "Guest 2", "g2@test.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 12), 2, false));
+        var b1 = service.CreateBooking(new BookingRequest(1, "Alex Marin", "alex@yahoo.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 12), 1, false));
+        service.CreateBooking(new BookingRequest(2, "Ioana Stan", "ioana@outlook.com", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 12), 2, false));
 
         // cancel b1 late (24h before check-in) so 30% fee is collected
         _clockStub.Now = new DateTime(2026, 6, 9, 14, 0, 0);

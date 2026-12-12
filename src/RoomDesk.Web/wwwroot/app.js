@@ -6,6 +6,9 @@ const state = {
 
 const $ = (sel) => document.querySelector(sel);
 
+const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
+const NAME_PART_PATTERN = /^[\p{L}][\p{L}'-]{1,}$/u;
+
 function formatDate(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -13,15 +16,22 @@ function formatDate(date) {
   return `${y}-${m}-${d}`;
 }
 
+function addDays(dateStr, days) {
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return formatDate(d);
+}
+
 // set default check-in to 3 days from now and check-out 2 nights later
 function setDefaultDates() {
-  const checkIn = new Date();
-  checkIn.setDate(checkIn.getDate() + 3);
-  const checkOut = new Date(checkIn);
-  checkOut.setDate(checkOut.getDate() + 2);
+  const today = formatDate(new Date());
+  const checkIn = addDays(today, 3);
+  const checkOut = addDays(checkIn, 2);
 
-  $("#checkin").value = formatDate(checkIn);
-  $("#checkout").value = formatDate(checkOut);
+  $("#checkin").min = today;
+  $("#checkin").value = checkIn;
+  $("#checkout").min = addDays(checkIn, 1);
+  $("#checkout").value = checkOut;
 }
 
 function showFormError(msg) {
@@ -56,6 +66,27 @@ function showBookingsStatus(msg, type = "info") {
   el.textContent = msg;
 }
 
+function updateRoomCapacityHint() {
+  const selectedId = Number($("#room-select").value);
+  const room = state.rooms.find((r) => r.id === selectedId);
+  const guestsInput = $("#guests");
+  const hint = $("#guests-hint");
+
+  if (!room) {
+    guestsInput.max = "4";
+    hint.textContent = "";
+    return;
+  }
+
+  guestsInput.max = String(room.maxGuests);
+  hint.textContent = `Capacity for ${room.name}: up to ${room.maxGuests} ${room.maxGuests === 1 ? "guest" : "guests"}.`;
+}
+
+// clear stale price estimate whenever inputs change so old totals are not misleading
+function clearStaleQuote() {
+  renderQuote(null);
+}
+
 function renderRooms() {
   const container = $("#rooms-list");
   const roomSelect = $("#room-select");
@@ -79,7 +110,7 @@ function renderRooms() {
   }
 
   state.rooms.forEach((room) => {
-    const typeKey = room.type.toLowerCase();
+    const isSelected = room.id === selectedId;
     const isAvailable = state.availabilityByRoomId[room.id];
     let availBadge = "";
     if (typeof isAvailable === "boolean") {
@@ -89,25 +120,34 @@ function renderRooms() {
     }
 
     const div = document.createElement("div");
-    div.className = `room-item type-${typeKey}${room.id === selectedId ? " selected" : ""}`;
+    div.className = `room-item${isSelected ? " selected" : ""}`;
     div.dataset.roomId = room.id;
     div.innerHTML = `
       <div>
         <div class="room-title-row">
           <h3>${room.name}</h3>
-          <span class="room-tag tag-${typeKey}">${room.type}</span>
+          <span class="room-tag">${room.type}</span>
           ${availBadge}
         </div>
         <p class="room-meta">${room.description} &middot; Up to ${room.maxGuests} ${room.maxGuests === 1 ? "guest" : "guests"}</p>
       </div>
       <div class="room-price">
         <strong>${room.pricePerNight} RON / night</strong>
-        <button type="button" class="btn btn-secondary btn-small select-room-btn">Select</button>
+        <button type="button" class="btn btn-secondary btn-small select-room-btn">${isSelected ? "Selected" : "Select"}</button>
       </div>
     `;
-    div.querySelector(".select-room-btn").addEventListener("click", () => {
+
+    const selectThisRoom = () => {
       roomSelect.value = String(room.id);
+      clearStaleQuote();
+      updateRoomCapacityHint();
       renderRooms();
+    };
+
+    div.addEventListener("click", selectThisRoom);
+    div.querySelector(".select-room-btn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      selectThisRoom();
     });
     container.appendChild(div);
   });
@@ -219,7 +259,7 @@ async function loadAvailability() {
     items.forEach((item) => {
       state.availabilityByRoomId[item.room.id] = item.isAvailable;
     });
-    hint.textContent = `Availability for ${checkIn} → ${checkOut}`;
+    hint.textContent = `${checkIn} to ${checkOut}`;
     renderRooms();
   } catch {
     state.availabilityByRoomId = {};
@@ -236,7 +276,7 @@ async function loadSummary() {
     $("[data-testid=stat-cancelled]").textContent = String(summary.cancelledCount);
     $("[data-testid=stat-revenue]").textContent = `${summary.confirmedRevenue} RON`;
   } catch {
-    // ignore non-critical summary error
+    // non-critical summary refresh
   }
 }
 
@@ -267,12 +307,34 @@ async function loadBookings(preserveStatus = false) {
   }
 }
 
+function validateDatesAndGuests(checkIn, checkOut, guestsRaw) {
+  if (!checkIn || !checkOut) {
+    return "Please select both check-in and check-out dates.";
+  }
+  const guests = Number(guestsRaw);
+  if (!Number.isInteger(guests) || guests < 1) {
+    return "Guests must be a valid whole number (at least 1).";
+  }
+  return null;
+}
+
+function validateGuestContact(nameRaw, emailRaw) {
+  const parts = nameRaw.trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2 || !parts.every((p) => NAME_PART_PATTERN.test(p))) {
+    return "Please enter both first and last name (at least 2 letters each).";
+  }
+  if (!EMAIL_PATTERN.test(emailRaw.trim())) {
+    return "Please enter a valid email address (e.g. name@domain.com).";
+  }
+  return null;
+}
+
 async function handleCalculatePrice() {
   showFormError("");
   const roomId = $("#room-select").value;
   const checkIn = $("#checkin").value;
   const checkOut = $("#checkout").value;
-  const guests = $("#guests").value;
+  const guestsRaw = $("#guests").value;
   const includeBreakfast = $("#breakfast").checked;
   const promoCode = $("#promo-code").value.trim();
 
@@ -282,11 +344,18 @@ async function handleCalculatePrice() {
     return;
   }
 
+  const inputError = validateDatesAndGuests(checkIn, checkOut, guestsRaw);
+  if (inputError) {
+    renderQuote(null);
+    showFormError(inputError);
+    return;
+  }
+
   const params = new URLSearchParams({
     roomId,
     checkIn,
     checkOut,
-    guests,
+    guests: String(Number(guestsRaw)),
     includeBreakfast: String(includeBreakfast)
   });
   if (promoCode) params.set("promoCode", promoCode);
@@ -316,13 +385,31 @@ async function handleCreateBooking(e) {
     return;
   }
 
+  const checkIn = $("#checkin").value;
+  const checkOut = $("#checkout").value;
+  const guestsRaw = $("#guests").value;
+  const guestName = $("#guest-name").value;
+  const guestEmail = $("#guest-email").value;
+
+  const stayError = validateDatesAndGuests(checkIn, checkOut, guestsRaw);
+  if (stayError) {
+    showFormError(stayError);
+    return;
+  }
+
+  const contactError = validateGuestContact(guestName, guestEmail);
+  if (contactError) {
+    showFormError(contactError);
+    return;
+  }
+
   const payload = {
     roomId,
-    guestName: $("#guest-name").value,
-    guestEmail: $("#guest-email").value,
-    checkIn: $("#checkin").value,
-    checkOut: $("#checkout").value,
-    guests: Number($("#guests").value),
+    guestName,
+    guestEmail,
+    checkIn,
+    checkOut,
+    guests: Number(guestsRaw),
     includeBreakfast: $("#breakfast").checked,
     promoCode: $("#promo-code").value.trim() || null
   };
@@ -375,13 +462,45 @@ async function handleCancelBooking(booking) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   setDefaultDates();
-  $("#room-select").addEventListener("change", renderRooms);
-  $("#checkin").addEventListener("change", loadAvailability);
-  $("#checkout").addEventListener("change", loadAvailability);
+
+  $("#room-select").addEventListener("change", () => {
+    clearStaleQuote();
+    updateRoomCapacityHint();
+    renderRooms();
+  });
+
+  // keep check-out after check-in automatically when user moves check-in forward
+  $("#checkin").addEventListener("change", () => {
+    const checkIn = $("#checkin").value;
+    if (checkIn) {
+      const nextDay = addDays(checkIn, 1);
+      $("#checkout").min = nextDay;
+      if (!$("#checkout").value || $("#checkout").value <= checkIn) {
+        $("#checkout").value = nextDay;
+      }
+    }
+    clearStaleQuote();
+    loadAvailability();
+  });
+
+  $("#checkout").addEventListener("change", () => {
+    clearStaleQuote();
+    loadAvailability();
+  });
+
+  $("#guests").addEventListener("input", clearStaleQuote);
+  $("#breakfast").addEventListener("change", clearStaleQuote);
+  $("#promo-code").addEventListener("input", clearStaleQuote);
+
   $("#quote-btn").addEventListener("click", handleCalculatePrice);
   $("#booking-form").addEventListener("submit", handleCreateBooking);
   $("#filter-room").addEventListener("change", () => loadBookings());
   $("#filter-status").addEventListener("change", () => loadBookings());
+  $("#reset-filters-btn").addEventListener("click", () => {
+    $("#filter-room").value = "";
+    $("#filter-status").value = "";
+    loadBookings();
+  });
 
   await loadRooms();
   await Promise.all([loadBookings(), loadSummary()]);

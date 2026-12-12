@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using RoomDesk.Core.Exceptions;
 using RoomDesk.Core.Interfaces;
 using RoomDesk.Core.Models;
@@ -7,6 +8,16 @@ namespace RoomDesk.Core.Services;
 public class BookingService
 {
     public const int MaxPaymentAttempts = 2;
+
+    // basic email pattern requiring user@domain.tld (e.g. name@yahoo.com, mara@student.upt.ro)
+    private static readonly Regex EmailPattern = new(
+        @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$",
+        RegexOptions.Compiled);
+
+    // each name part must have at least 2 letters (supports hyphens/apostrophes and Romanian diacritics)
+    private static readonly Regex NamePartPattern = new(
+        @"^[\p{L}][\p{L}'-]{1,}$",
+        RegexOptions.Compiled);
 
     private readonly IRoomRepository _roomRepository;
     private readonly IBookingRepository _bookingRepository;
@@ -101,11 +112,13 @@ public class BookingService
 
     public Booking CreateBooking(BookingRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.GuestName))
-            throw new BookingValidationException("Guest name is required.");
+        var normalizedName = NormalizeSpaces(request.GuestName);
+        if (!IsValidFullName(normalizedName))
+            throw new BookingValidationException("Please enter both first and last name (at least 2 letters each).");
 
-        if (string.IsNullOrWhiteSpace(request.GuestEmail) || !request.GuestEmail.Contains('@'))
-            throw new BookingValidationException("A valid guest email is required.");
+        var normalizedEmail = (request.GuestEmail ?? string.Empty).Trim().ToLowerInvariant();
+        if (!EmailPattern.IsMatch(normalizedEmail))
+            throw new BookingValidationException("Please enter a valid email address (e.g. name@domain.com).");
 
         var room = _roomRepository.GetById(request.RoomId)
             ?? throw new RoomNotFoundException(request.RoomId);
@@ -137,7 +150,7 @@ public class BookingService
         bool paid = false;
         for (int attempt = 1; attempt <= MaxPaymentAttempts; attempt++)
         {
-            if (_paymentService.Charge(request.GuestEmail.Trim(), quote.TotalPrice, referenceCode))
+            if (_paymentService.Charge(normalizedEmail, quote.TotalPrice, referenceCode))
             {
                 paid = true;
                 break;
@@ -152,8 +165,8 @@ public class BookingService
             ReferenceCode = referenceCode,
             RoomId = room.Id,
             RoomName = room.Name,
-            GuestName = request.GuestName.Trim(),
-            GuestEmail = request.GuestEmail.Trim(),
+            GuestName = normalizedName,
+            GuestEmail = normalizedEmail,
             CheckIn = request.CheckIn,
             CheckOut = request.CheckOut,
             Guests = request.Guests,
@@ -218,5 +231,19 @@ public class BookingService
         }
 
         return new CancellationResult(booking.Id, booking.ReferenceCode, fee, refund);
+    }
+
+    private static string NormalizeSpaces(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+        return string.Join(' ', value.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    // require at least two words (first + last name), letters only
+    private static bool IsValidFullName(string normalizedName)
+    {
+        if (string.IsNullOrEmpty(normalizedName)) return false;
+        var parts = normalizedName.Split(' ');
+        return parts.Length >= 2 && parts.All(part => NamePartPattern.IsMatch(part));
     }
 }

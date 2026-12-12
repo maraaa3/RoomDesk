@@ -11,28 +11,25 @@
     <div class="container topbar-inner">
       <div>
         <h1>RoomDesk</h1>
-        <p class="subtitle">Guesthouse Room Reservations &amp; Front Desk</p>
+        <p class="subtitle">Room reservations &amp; front desk</p>
       </div>
-      <div class="policies-summary">
-        <span class="policy-pill">Breakfast: +45 RON / guest / night</span>
-        <span class="policy-pill">Early-Bird (14+ days): -10%</span>
-        <span class="policy-pill">Free cancellation: 48h+ before check-in</span>
+      <div class="policies-line">
+        Breakfast +45 RON/guest/night &middot; Early-Bird (14+ days) -10% &middot; Free cancel 48h+ before check-in
       </div>
     </div>
   </header>
 
   <main class="container main-grid">
-    <!-- Left column: Room catalog + New reservation form -->
     <div class="left-col">
-      <section class="card" aria-labelledby="rooms-heading">
-        <div class="section-header">
+      <section class="panel" aria-labelledby="rooms-heading">
+        <div class="panel-header">
           <h2 id="rooms-heading">Available Rooms</h2>
-          <span id="availability-window" class="window-hint" data-testid="availability-window">Select dates to check availability</span>
+          <span id="availability-window" class="muted-text" data-testid="availability-window">Select dates to check availability</span>
         </div>
         <div id="rooms-list" class="rooms-list" data-testid="rooms-list"></div>
       </section>
 
-      <section class="card" aria-labelledby="form-heading">
+      <section class="panel" aria-labelledby="form-heading">
         <h2 id="form-heading">New Reservation</h2>
         <form id="booking-form" novalidate>
           <div class="field">
@@ -56,15 +53,16 @@
               <input id="guests" name="guests" type="number" min="1" max="4" value="1" required>
             </div>
           </div>
+          <p id="guests-hint" class="field-hint" data-testid="guests-hint"></p>
 
           <div class="field-row">
             <div class="field">
               <label for="guest-name">Guest name</label>
-              <input id="guest-name" name="guestName" type="text" placeholder="e.g. Mara Broscatan" autocomplete="off" required>
+              <input id="guest-name" name="guestName" type="text" placeholder="First and last name" autocomplete="off" required>
             </div>
             <div class="field">
               <label for="guest-email">Email</label>
-              <input id="guest-email" name="guestEmail" type="email" placeholder="guest@example.com" autocomplete="off" required>
+              <input id="guest-email" name="guestEmail" type="email" placeholder="name@student.upt.ro" autocomplete="off" required>
             </div>
           </div>
 
@@ -103,27 +101,26 @@
       </section>
     </div>
 
-    <!-- Right column: Summary stats + Reservations list -->
     <div class="right-col">
-      <section class="summary-strip" aria-label="Booking summary">
-        <div class="stat-card stat-confirmed">
+      <section class="summary-bar" aria-label="Booking summary">
+        <div class="stat-item">
           <span class="stat-label">Confirmed</span>
           <strong class="stat-value" data-testid="stat-confirmed">0</strong>
         </div>
-        <div class="stat-card stat-cancelled">
+        <div class="stat-item">
           <span class="stat-label">Cancelled</span>
           <strong class="stat-value" data-testid="stat-cancelled">0</strong>
         </div>
-        <div class="stat-card stat-revenue">
+        <div class="stat-item">
           <span class="stat-label">Confirmed Revenue</span>
           <strong class="stat-value" data-testid="stat-revenue">0 RON</strong>
         </div>
       </section>
 
-      <section class="card" aria-labelledby="bookings-heading">
-        <div class="section-header">
+      <section class="panel" aria-labelledby="bookings-heading">
+        <div class="panel-header">
           <h2 id="bookings-heading">Reservations</h2>
-          <span id="bookings-count" class="count-pill" data-testid="bookings-count">0 bookings</span>
+          <span id="bookings-count" class="count-text" data-testid="bookings-count">0 bookings</span>
         </div>
 
         <div class="filters">
@@ -140,6 +137,9 @@
               <option value="Confirmed">Confirmed</option>
               <option value="Cancelled">Cancelled</option>
             </select>
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset</button>
           </div>
         </div>
 

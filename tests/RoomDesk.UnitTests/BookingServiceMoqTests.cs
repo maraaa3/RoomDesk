@@ -44,7 +44,7 @@ public class BookingServiceMoqTests
             .Returns(true);
 
         var service = CreateService();
-        var booking = service.CreateBooking(new BookingRequest(1, "Ana", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false));
+        var booking = service.CreateBooking(new BookingRequest(1, "Ana Pop", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false));
 
         Assert.Equal(10, booking.Id);
         _payment.Verify(p => p.Charge("ana@test.com", 360m, It.IsAny<string>()), Times.Exactly(2));
@@ -60,7 +60,7 @@ public class BookingServiceMoqTests
         var service = CreateService();
 
         Assert.Throws<PaymentFailedException>(() =>
-            service.CreateBooking(new BookingRequest(1, "Ana", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false)));
+            service.CreateBooking(new BookingRequest(1, "Ana Pop", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false)));
 
         _payment.Verify(p => p.Charge(It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<string>()), Times.Exactly(2));
         _bookingRepo.Verify(r => r.Add(It.IsAny<Booking>()), Times.Never);
@@ -75,7 +75,7 @@ public class BookingServiceMoqTests
         _notifier.Setup(n => n.SendBookingConfirmation(It.IsAny<Booking>())).Throws(new IOException("SMTP unavailable"));
 
         var service = CreateService();
-        var booking = service.CreateBooking(new BookingRequest(1, "Ana", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false));
+        var booking = service.CreateBooking(new BookingRequest(1, "Ana Pop", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false));
 
         Assert.Equal(BookingStatus.Confirmed, booking.Status);
         _bookingRepo.Verify(r => r.Add(It.IsAny<Booking>()), Times.Once);
@@ -117,10 +117,18 @@ public class BookingServiceMoqTests
     }
 
     [Theory]
-    [InlineData("", "ana@test.com")]
-    [InlineData("   ", "ana@test.com")]
-    [InlineData("Ana", "")]
-    [InlineData("Ana", "invalid-email")]
+    [InlineData("", "ana@yahoo.com")]
+    [InlineData("   ", "ana@yahoo.com")]
+    [InlineData("M", "mara@student.upt.ro")]
+    [InlineData("Mara", "mara@student.upt.ro")]
+    [InlineData("M Pop", "mara@student.upt.ro")]
+    [InlineData("Mara 123", "mara@student.upt.ro")]
+    [InlineData("Ana Pop", "")]
+    [InlineData("Ana Pop", "invalid-email")]
+    [InlineData("Ana Pop", "mara@")]
+    [InlineData("Ana Pop", "mara@yahoo")]
+    [InlineData("Ana Pop", "mara@.ro")]
+    [InlineData("Ana Pop", "@outlook.com")]
     public void CreateBooking_InvalidGuestDetails_ThrowsWithoutCallingPayment(string name, string email)
     {
         var service = CreateService();
@@ -131,6 +139,20 @@ public class BookingServiceMoqTests
         _payment.Verify(p => p.Charge(It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<string>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData("mara@student.upt.ro")]
+    [InlineData("alex@yahoo.com")]
+    [InlineData("elena.pop@outlook.com")]
+    public void CreateBooking_ValidEmailDomains_Succeeds(string email)
+    {
+        _payment.Setup(p => p.Charge(email, 360m, It.IsAny<string>())).Returns(true);
+        var service = CreateService();
+
+        var booking = service.CreateBooking(new BookingRequest(1, "Mara Broscatan", email, new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false));
+
+        Assert.Equal(email, booking.GuestEmail);
+    }
+
     [Fact]
     public void CreateBooking_UnknownRoom_ThrowsRoomNotFoundException()
     {
@@ -138,7 +160,7 @@ public class BookingServiceMoqTests
         var service = CreateService();
 
         Assert.Throws<RoomNotFoundException>(() =>
-            service.CreateBooking(new BookingRequest(999, "Ana", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false)));
+            service.CreateBooking(new BookingRequest(999, "Ana Pop", "ana@test.com", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 7), 1, false)));
     }
 
     [Fact]

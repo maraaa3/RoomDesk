@@ -28,6 +28,10 @@ public class BookingFlowE2ETests : E2ETestBase
         await Expect(AppPage.QuoteNights).ToHaveTextAsync("3 nights");
         await Expect(AppPage.QuoteDiscount).ToContainTextAsync("STAY15 (15%)");
         await Expect(AppPage.QuoteTotal).ToHaveTextAsync("892.5 RON");
+
+        // changing an input clears the stale price quote
+        await AppPage.BreakfastCheckbox.UncheckAsync();
+        await Expect(AppPage.QuoteBox).ToBeHiddenAsync();
     }
 
     [Fact]
@@ -82,6 +86,23 @@ public class BookingFlowE2ETests : E2ETestBase
         var checkIn = DateOnly.FromDateTime(DateTime.Today.AddDays(4));
 
         await AppPage.CreateBookingAsync(roomId, "Test User", "user@test.com", checkIn, checkIn.AddDays(2), guests, false, promo);
+
+        await Expect(AppPage.FormError).ToBeVisibleAsync();
+        await Expect(AppPage.FormError).ToContainTextAsync(expectedError);
+        await Expect(AppPage.BookingCards).ToHaveCountAsync(0);
+    }
+
+    [Theory]
+    [InlineData("M", "mara@student.upt.ro", "first and last name")]
+    [InlineData("Mara", "mara@student.upt.ro", "first and last name")]
+    [InlineData("Mara Broscatan", "mara@", "valid email address")]
+    [InlineData("Mara Broscatan", "mara@yahoo", "valid email address")]
+    public async Task CreateBooking_InvalidNameOrEmail_ShowsValidationError(string name, string email, string expectedError)
+    {
+        await AppPage.OpenAsync();
+        var checkIn = DateOnly.FromDateTime(DateTime.Today.AddDays(4));
+
+        await AppPage.CreateBookingAsync(2, name, email, checkIn, checkIn.AddDays(2), 1);
 
         await Expect(AppPage.FormError).ToBeVisibleAsync();
         await Expect(AppPage.FormError).ToContainTextAsync(expectedError);
