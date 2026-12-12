@@ -9,8 +9,8 @@
 body {
   margin: 0;
   font-family: "Trebuchet MS", Tahoma, Geneva, sans-serif;
-  background-color: #161311;
-  color: #efe7dc;
+  background-color: #13151a;
+  color: #edf0f5;
   line-height: 1.5;
 }
 
@@ -21,8 +21,8 @@ body {
 }
 
 .topbar {
-  background-color: #221c18;
-  border-bottom: 2px solid #c98a3b;
+  background-color: #1b1f27;
+  border-bottom: 2px solid #d4893b;
   padding: 16px 0;
 }
 
@@ -40,20 +40,20 @@ body {
   font-size: 1.65rem;
   font-weight: 700;
   letter-spacing: 0.4px;
-  color: #f7ebd7;
+  color: #f4f6fa;
 }
 
 .subtitle {
   margin: 2px 0 0;
   font-size: 0.86rem;
-  color: #c2b29d;
+  color: #9fa8b8;
 }
 
 .policies-line {
   font-size: 0.82rem;
-  color: #d7c3a8;
-  background-color: #2b231d;
-  border: 1px solid #44372c;
+  color: #c6cedb;
+  background-color: #232833;
+  border: 1px solid #353c4c;
   padding: 5px 12px;
   border-radius: 2px;
 }
@@ -80,9 +80,9 @@ body {
 }
 
 .stat-item {
-  background-color: #211b17;
-  border: 1px solid #3c322a;
-  border-top: 3px solid #c98a3b;
+  background-color: #1b1f27;
+  border: 1px solid #2e3442;
+  border-top: 3px solid #d4893b;
   border-radius: 2px;
   padding: 12px 14px;
 }
@@ -104,7 +104,7 @@ body {
   font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.7px;
-  color: #b5a590;
+  color: #9ba4b4;
 }
 
 .stat-value {
@@ -112,12 +112,12 @@ body {
   margin-top: 5px;
   font-family: Consolas, "Courier New", monospace;
   font-size: 1.25rem;
-  color: #faf2e6;
+  color: #f4f6fa;
 }
 
 .panel {
-  background-color: #211b17;
-  border: 1px solid #3c322a;
+  background-color: #1b1f27;
+  border: 1px solid #2e3442;
   border-radius: 2px;
   padding: 0 0 18px;
   margin-bottom: 20px;
@@ -129,9 +129,9 @@ body {
   font-family: Georgia, "Palatino Linotype", serif;
   font-size: 1.12rem;
   font-weight: 600;
-  color: #f4e6cf;
-  background-color: #2a221d;
-  border-bottom: 1px solid #3f342b;
+  color: #f2f5f9;
+  background-color: #222732;
+  border-bottom: 1px solid #323949;
 }
 
 .panel-header {
@@ -141,8 +141,8 @@ body {
   gap: 10px;
   padding: 12px 18px;
   margin-bottom: 14px;
-  background-color: #2a221d;
-  border-bottom: 1px solid #3f342b;
+  background-color: #222732;
+  border-bottom: 1px solid #323949;
 }
 
 .panel-header h2 {
@@ -150,7 +150,7 @@ body {
   font-family: Georgia, "Palatino Linotype", serif;
   font-size: 1.12rem;
   font-weight: 600;
-  color: #f4e6cf;
+  color: #f2f5f9;
 }
 
 .panel form,
@@ -170,18 +170,18 @@ body {
 .count-text {
   font-family: Consolas, "Courier New", monospace;
   font-size: 0.8rem;
-  color: #cbb89d;
+  color: #a5aebf;
 }
 
 /* clean list rows instead of nested rounded cards */
 .rooms-list {
   display: block;
   margin: 0 18px;
-  border-top: 1px solid #362d26;
+  border-top: 1px solid #2c3240;
 }
 
 .room-item {
-  border-bottom: 1px solid #362d26;
+  border-bottom: 1px solid #2c3240;
   border-left: 3px solid transparent;
   padding: 12px 12px;
   display: flex;
@@ -198,11 +198,11 @@ body {
 .room-item.type-suite { border-left-color: #e0a448; }
 
 .room-item:hover {
-  background-color: #29221d;
+  background-color: #222733;
 }
 
 .room-item.selected {
-  background-color: #31271e;
+  background-color: #262c3a;
   border-left-width: 4px;
 }
 
@@ -218,7 +218,7 @@ body {
   margin: 0;
   font-family: Georgia, "Palatino Linotype", serif;
   font-size: 0.98rem;
-  color: #f7ecdc;
+  color: #f2f5f9;
   font-weight: 600;
 }
 
@@ -271,7 +271,7 @@ body {
 
 .room-meta {
   font-size: 0.84rem;
-  color: #b4a592;
+  color: #9ba5b5;
   margin: 0;
 }
 
@@ -306,13 +306,13 @@ body {
   font-size: 0.84rem;
   font-weight: 600;
   margin-bottom: 4px;
-  color: #dfd1bd;
+  color: #cfd6e2;
 }
 
 .field-hint {
   margin: -6px 0 11px;
   font-size: 0.8rem;
-  color: #c9a775;
+  color: #9fb8d4;
   min-height: 1em;
 }
 
@@ -323,19 +323,19 @@ body {
 .field select {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid #4b3e34;
+  border: 1px solid #3a4152;
   border-radius: 2px;
   font-family: "Trebuchet MS", Tahoma, sans-serif;
   font-size: 0.9rem;
-  background-color: #161210;
-  color: #f4ebe0;
+  background-color: #13161c;
+  color: #eef1f6;
 }
 
 .field input:focus,
 .field select:focus {
   outline: none;
   border-color: #d9933c;
-  background-color: #1c1714;
+  background-color: #171b23;
 }
 
 .field-row {
@@ -360,7 +360,7 @@ body {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  color: #e5d7c3;
+  color: #d5dce7;
 }
 
 /* distinct, clearly framed buttons */
@@ -499,11 +499,11 @@ body {
 }
 
 .booking-card {
-  border: 1px solid #3d332b;
+  border: 1px solid #303746;
   border-left: 4px solid #5cb88a;
   border-radius: 2px;
   padding: 12px 14px;
-  background-color: #1a1512;
+  background-color: #151820;
 }
 
 .booking-card.cancelled {
@@ -549,12 +549,12 @@ body {
 
 .booking-details {
   font-size: 0.85rem;
-  color: #bfb09c;
+  color: #a4adbd;
   margin: 2px 0;
 }
 
 .booking-details strong {
-  color: #f5ead9;
+  color: #eef1f6;
 }
 
 .booking-footer {
@@ -563,7 +563,7 @@ body {
   align-items: center;
   margin-top: 9px;
   padding-top: 8px;
-  border-top: 1px solid #332a23;
+  border-top: 1px solid #282e3b;
 }
 
 .booking-footer strong {
@@ -573,10 +573,10 @@ body {
 
 .empty-state {
   text-align: center;
-  color: #9e8f7c;
+  color: #8f99ab;
   padding: 24px 12px;
   font-size: 0.9rem;
-  border: 1px dashed #453a30;
+  border: 1px dashed #353c4c;
   border-radius: 2px;
-  background-color: #1a1512;
+  background-color: #151820;
 }
