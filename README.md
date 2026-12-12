@@ -31,5 +31,5 @@ powershell -ExecutionPolicy Bypass -File .\run-tests.ps1 -Headed
 ## Continuous Integration
 Every push and pull request triggers `.github/workflows/ci.yml` on GitHub Actions, executing all four test layers (including Chromium and Firefox E2E tests) and publishing an HTML code coverage report artifact.
 
-## Empirical Results
-Measured execution timings, per-layer and combined code coverage (94.8% line / 94.1% branch), and the 8-fault seeded detection matrix are documented in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+## Empirical Results & Research Paper
+Measured execution timings, per-layer and combined code coverage (94.8% line / 94.1% branch), and the 8-fault seeded detection matrix are documented in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). The full research paper is available in [docs/RoomDesk_Thesis_Broscatan_Mara.docx](docs/RoomDesk_Thesis_Broscatan_Mara.docx).
