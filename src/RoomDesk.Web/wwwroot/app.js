@@ -111,6 +111,7 @@ function renderRooms() {
 
   state.rooms.forEach((room) => {
     const isSelected = room.id === selectedId;
+    const typeClass = `type-${room.type.toLowerCase()}`;
     const isAvailable = state.availabilityByRoomId[room.id];
     let availBadge = "";
     if (typeof isAvailable === "boolean") {
@@ -120,20 +121,20 @@ function renderRooms() {
     }
 
     const div = document.createElement("div");
-    div.className = `room-item${isSelected ? " selected" : ""}`;
+    div.className = `room-item ${typeClass}${isSelected ? " selected" : ""}`;
     div.dataset.roomId = room.id;
     div.innerHTML = `
       <div>
         <div class="room-title-row">
           <h3>${room.name}</h3>
-          <span class="room-tag">${room.type}</span>
+          <span class="room-tag tag-${room.type.toLowerCase()}">${room.type}</span>
           ${availBadge}
         </div>
         <p class="room-meta">${room.description} &middot; Up to ${room.maxGuests} ${room.maxGuests === 1 ? "guest" : "guests"}</p>
       </div>
       <div class="room-price">
         <strong>${room.pricePerNight} RON / night</strong>
-        <button type="button" class="btn btn-secondary btn-small select-room-btn">${isSelected ? "Selected" : "Select"}</button>
+        <button type="button" class="btn btn-pick${isSelected ? " is-selected" : ""} select-room-btn">${isSelected ? "Selected" : "Select"}</button>
       </div>
     `;
 
